@@ -33,10 +33,23 @@ service cloud.firestore {
 
     match /orcamentos/{id} {
       allow create: if
+        request.resource.data.keys().hasOnly(['nome', 'whatsapp', 'descricao', 'services', 'total', 'status', 'createdAt']) &&
         request.resource.data.nome is string &&
+        request.resource.data.nome.size() > 0 &&
+        request.resource.data.nome.size() <= 120 &&
         request.resource.data.whatsapp is string &&
-        request.resource.data.tipo is string;
+        request.resource.data.whatsapp.size() <= 30 &&
+        request.resource.data.descricao is string &&
+        request.resource.data.descricao.size() <= 1000 &&
+        request.resource.data.services is list &&
+        request.resource.data.services.size() <= 30 &&
+        request.resource.data.total is number &&
+        request.resource.data.status == 'novo';
       allow read, update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

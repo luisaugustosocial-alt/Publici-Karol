@@ -134,7 +134,8 @@ function payload(item) {
 async function uploadImage(file, folder) {
   if (!file) return null;
 
-  const authResponse = await fetch("/api/imagekit-auth");
+  const idToken = await auth.currentUser?.getIdToken();
+  const authResponse = await fetch("/api/imagekit-auth", { headers: { Authorization: `Bearer ${idToken}` } });
   const authData = await authResponse.json();
 
   if (!authResponse.ok) {

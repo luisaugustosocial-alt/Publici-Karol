@@ -8,7 +8,7 @@ import { auth, db } from "./firebase";
 const PUBLIC_KEY="public_vwtlqICXUSxwYIQWMKmyE5pmV/Y=";
 
 async function sendImage(file,folder){
-  const response=await fetch("/api/imagekit-auth");
+  const idToken=await auth.currentUser?.getIdToken();const response=await fetch("/api/imagekit-auth",{headers:{Authorization:`Bearer ${idToken}`}});
   const data=await response.json();
   if(!response.ok) throw new Error(data?.error||"Falha ao autorizar upload.");
   const result=await upload({file,fileName:`${Date.now()}-${file.name}`,folder,publicKey:data.publicKey||PUBLIC_KEY,token:data.token,signature:data.signature,expire:data.expire});
